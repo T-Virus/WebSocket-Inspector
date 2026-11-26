@@ -1,0 +1,22 @@
+const assert = require('node:assert/strict');
+const P = require('./parser.js');
+const body = JSON.stringify({topic:'alarm.notify',dgId:100000,ugroup:1,sgroup:0,payload:{Warning:1,Major:7,Cleared:0,Critical:10,Minor:9,severityTotal:27}});
+const frame = `MESSAGE\nsubscription:sub-1\ndestination:/exchange/web.dg.topic/DG.100000\nmessage-id:T_sub-1@@session-HyWJeMzTT5uEm12cODfjHA@@1\nredelivered:false\n__TypeId__:com.zxwt.uap.framework.message.DefaultStompDomainMessage\namqp-message-id:6d6b0ea1-db5b-487f-97a8-94d9af457e94\npriority:0\npersistent:true\ncontent-encoding:UTF-8\ncontent-type:application/json\ncontent-length:${Buffer.byteLength(body)}\n\n${body}\0`;
+const wrapped = 'a[' + JSON.stringify(frame) + ']';
+const result = P.analyze(wrapped);
+assert.equal(result.format, 'STOMP');
+assert.equal(result.parsed.command, 'MESSAGE');
+assert.equal(result.parsed.destination, '/exchange/web.dg.topic/DG.100000');
+assert.equal(result.parsed.bodyType, 'json');
+assert.equal(result.parsed.body.topic, 'alarm.notify');
+assert.equal(result.parsed.body.payload.severityTotal, 27);
+assert.equal(result.parsed.bodyRaw, body);
+
+const crlf = `MESSAGE\r\ncontent-type:application/json\r\n\r\n{"ok":true}\0`;
+assert.equal(P.analyze(crlf).parsed.body.ok, true);
+assert.equal(P.analyze('{"a":1}').format, 'JSON');
+assert.equal(P.analyze('plain text').format, 'TEXT');
+const escaped = 'a[' + JSON.stringify('MESSAGE\n\n{"text":"a\\\"b"}\0') + ']';
+assert.equal(P.analyze(escaped).parsed.body.text, 'a"b');
+console.log('PASS: wrapped STOMP, content-length, NUL terminator, CRLF, JSON, TEXT, escaped quote');
+console.log(`Sample body byte length: ${Buffer.byteLength(body)}`);

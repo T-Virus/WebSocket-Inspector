@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WebSocket Inspector V2.3</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">⌁</span><div><strong>WebSocket Inspector</strong><small>PROTOCOL DEBUGGER <b>V2.3</b></small></div></div>
+    <div class="top-actions"><span class="live-dot" id="liveDot"></span><span id="statusText">正在初始化</span><button id="pauseBtn" class="btn">暂停</button><button id="exportBtn" class="btn primary">导出</button><button id="clearBtn" class="btn danger">清空</button></div>
+  </header>
+  <main class="workspace">
+    <aside class="message-pane">
+      <div class="pane-heading"><div><strong>消息流</strong><span class="count" id="messageCount">0</span></div><span class="muted tiny">最新消息优先</span></div>
+      <div class="filters"><input id="searchInput" type="search" placeholder="搜索消息、Topic、URL…"><div class="filter-row"><select id="directionFilter" title="按发送/接收方向筛选"><option value="all">全部方向</option><option value="in">↓ 接收</option><option value="out">↑ 发送</option></select><select id="typeFilter" title="按协议类型筛选"><option value="all">所有类型</option><option value="STOMP">STOMP</option><option value="JSON">JSON</option><option value="TEXT">TEXT</option></select><select id="sortFilter" title="排序方式"><option value="new">最新优先</option><option value="old">最早优先</option></select></div></div>
+      <div id="messageList" class="message-list"><div class="empty">等待 WebSocket 消息…<small>请在已登录的业务页面刷新后触发业务操作</small></div></div>
+      <div class="list-footer"><span id="listFootText">0 条消息</span><span>只读捕获</span></div>
+    </aside>
+    <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" aria-label="拖拽调整消息流宽度" title="拖拽调整宽度 · 双击收缩/展开">
+      <button class="pane-toggle" id="paneToggle" type="button" title="收缩 / 展开消息列表" aria-label="收缩或展开消息列表">‹</button>
+    </div>
+    <section class="detail-pane">
+      <div class="detail-heading"><div><strong id="detailTitle">消息详情</strong><span id="detailSubtitle" class="muted">选择左侧消息查看解析结果</span></div></div>
+      <div id="detailEmpty" class="detail-empty"><div class="empty-icon">⌘</div><strong>等待选择消息</strong><p>捕获到的 WebSocket 消息将在这里进行协议格式化展示。</p><div class="hint">提示：扩展需要在 WebSocket 建立前注入监听器。首次安装或首次启用后，请刷新业务页面。</div></div>
+      <div id="detailContent" class="detail-content hidden">
+        <div class="summary-strip" id="summaryStrip"></div>
+        <nav class="tabs"><button class="tab active" data-tab="body">格式化视图</button><button class="tab" data-tab="tree">字段树</button><button class="tab" data-tab="headers">STOMP Headers</button><button class="tab" data-tab="raw">原始消息</button><button class="tab" data-tab="meta">元数据</button></nav>
+        <div class="tab-content" id="tabBody"><div class="sub-toolbar"><span id="bodyStatus" class="pill">等待解析</span><span id="bodyInfo" class="muted"></span><button class="text-btn" id="formatBodyBtn">重新格式化</button><button class="text-btn" id="copyPrettyBtn">复制格式化内容</button></div><div id="headerOverview" class="header-overview"></div><div class="section-resizer hidden" id="sectionResizer" role="separator" aria-orientation="horizontal" aria-label="拖拽调整帧头区域高度" title="拖拽调整帧头高度 · 双击重置"></div><div class="body-section" id="bodySection"><div class="section-title"><button class="section-toggle" type="button" data-section="bodySection" title="收缩 / 展开消息 Body" aria-label="收缩或展开消息 Body">▾</button><strong>消息 Body</strong><button class="text-btn copy-inline" id="copyBodyInlineBtn" title="复制 Body 内容">复制</button><span id="bodyTypeLabel" class="muted">JSON</span></div><pre class="code-view syntax-view" id="bodyCode"></pre></div></div>
+        <div class="tab-content hidden" id="tabTree"><div class="sub-toolbar"><span class="muted">JSON 结构视图</span><button class="text-btn" id="expandTreeBtn">展开全部</button><button class="text-btn" id="collapseTreeBtn">折叠全部</button><button class="text-btn" id="copyTreeBtn">复制 JSON</button></div><div id="treeView" class="tree-view"></div></div>
+        <div class="tab-content hidden" id="tabHeaders"><div class="sub-toolbar"><span class="muted">协议帧头字段</span><button class="text-btn" id="copyHeadersBtn">复制 Headers</button></div><div class="table-wrap"><table><thead><tr><th>Header</th><th>Value</th></tr></thead><tbody id="headersTable"></tbody></table></div></div>
+        <div class="tab-content hidden" id="tabRaw"><div class="sub-toolbar"><span class="muted">原始 WebSocket Payload</span><span class="pill neutral">只读</span><button class="text-btn" id="copyRawInlineBtn">复制原文</button></div><pre class="code-view raw-view" id="rawCode"></pre></div>
+        <div class="tab-content hidden" id="tabMeta"><div class="sub-toolbar"><span class="muted">消息元数据</span><button class="text-btn" id="copyMetaBtn">复制元数据</button></div><div class="table-wrap"><table><tbody id="metaTable"></tbody></table></div></div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script src="parser.js"></script><script src="panel.js"></script>
+</body>
+</html>
